@@ -1,0 +1,29 @@
+name: CI-CD Local
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, x64]
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Validar Docker Compose
+        run: docker compose config --quiet
+
+      - name: Construir imagenes
+        run: docker compose build
+
+      - name: Desplegar servicios
+        run: docker compose up -d --remove-orphans --wait
+
+      - name: Verificar contenedores
+        run: docker compose ps
